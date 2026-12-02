@@ -401,12 +401,63 @@ fn reporte_se_genera_y_se_puede_leer() {
         let t = abasto::calcular(&rev, Some(p.rango(abasto::ultima_fecha(&rev))));
         let bytes = escribir::reporte(&rev, &t, p, "Demostración con datos de ejemplo").unwrap();
         assert!(bytes.starts_with(b"PK") && bytes.len() > 5_000);
-        let mut x: calamine::Xlsx<_> = calamine::Xlsx::new(std::io::Cursor::new(bytes)).unwrap();
+        let mut x: calamine::Xlsx<_> = calamine::Xlsx::new(std::io::Cursor::new(bytes.clone())).unwrap();
         use calamine::Reader;
         assert_eq!(x.sheet_names(), vec!["Resumen", "Faltantes", "Caducidades", "Recetas por unidad", "Errores de captura"]);
         let errores = x.worksheet_range("Errores de captura").unwrap();
         assert!(errores.height() > 1);
+        // Las hojas de detalle son tablas de Excel de verdad (con filtros y estilo).
+        x.load_tables().unwrap();
+        let mut tablas: Vec<String> = x.table_names().into_iter().cloned().collect();
+        tablas.sort();
+        assert_eq!(tablas, vec!["TablaCaducidades", "TablaErrores", "TablaFaltantes", "TablaRecetas"]);
+        let recetas = x.table_by_name("TablaRecetas").unwrap();
+        assert_eq!(recetas.columns()[6], "% completas");
+        // Dos gráficas nativas en el resumen (los nombres de las partes del zip van sin comprimir).
+        assert!(contiene(&bytes, b"xl/charts/chart1.xml") && contiene(&bytes, b"xl/charts/chart2.xml"));
+        // El renglón de totales trae su resultado ya calculado (el visor del celular no recalcula).
+        let hoja = x.worksheet_range("Recetas por unidad").unwrap();
+        let ultimo = hoja.rows().last().unwrap();
+        assert_eq!(ultimo[0], calamine::Data::String("Total".into()));
+        use calamine::DataType;
+        assert_eq!(ultimo[2].get_float(), Some(t.total.total() as f64), "{p:?}");
     }
+}
+
+fn contiene(pajar: &[u8], aguja: &[u8]) -> bool {
+    pajar.windows(aguja.len()).any(|w| w == aguja)
+}
+
+#[test]
+fn plantilla_trae_tablas_validaciones_y_lista_oculta() {
+    use calamine::{Reader, SheetVisible};
+    let bytes = escribir::plantilla(hoy()).unwrap();
+    let mut x: calamine::Xlsx<_> = calamine::Xlsx::new(std::io::Cursor::new(bytes)).unwrap();
+    x.load_tables().unwrap();
+    let mut tablas: Vec<String> = x.table_names().into_iter().cloned().collect();
+    tablas.sort();
+    assert_eq!(tablas, vec!["TablaInventario", "TablaPedidos", "TablaRecetas"]);
+    let listas = x.sheets_metadata().iter().find(|m| m.name == "Listas").expect("hoja Listas");
+    assert_eq!(listas.visible, SheetVisible::Hidden);
+    let unidades = x.worksheet_range("Listas").unwrap();
+    assert_eq!(unidades.height(), Catalogo::ejemplo().unidades.len() + 1);
+}
+
+#[test]
+#[ignore]
+fn excel_para_revisar() {
+    // Genera los Excel para mirarlos (soffice → pdf → png): reporte del mes normal y de 10,000 renglones, y la plantilla.
+    let dia = Fecha::desde_ymd(2026, 11, 30).unwrap();
+    for (nombre, tam) in [("reporte-mes", Tamano::NORMAL), ("reporte-mes-10k-nativo", Tamano::GRANDE)] {
+        let libro = generar(dia, tam);
+        let rev = revisar_libro(&libro, true, dia);
+        let t = abasto::calcular(&rev, Some(Periodo::Mes.rango(abasto::ultima_fecha(&rev))));
+        let t0 = std::time::Instant::now();
+        let bytes = escribir::reporte(&rev, &t, Periodo::Mes, "Demostración · datos de ejemplo").unwrap();
+        eprintln!("{nombre}: {} ms, {} KB", t0.elapsed().as_millis(), bytes.len() / 1024);
+        std::fs::write(format!("medidas/{nombre}.xlsx"), bytes).unwrap();
+    }
+    std::fs::write("medidas/plantilla.xlsx", escribir::plantilla(dia).unwrap()).unwrap();
 }
 
 #[test]
