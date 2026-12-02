@@ -46,6 +46,7 @@ pub fn miles(n: i64) -> String {
 }
 
 /// 0.8742 → «87.4 %»
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn porcentaje(x: f64) -> String {
     format!("{:.1} %", x * 100.0)
 }

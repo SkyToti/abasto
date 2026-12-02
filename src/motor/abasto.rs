@@ -24,13 +24,6 @@ impl Semaforo {
             Semaforo::Verde => "Verde",
         }
     }
-    pub fn css(self) -> &'static str {
-        match self {
-            Semaforo::Rojo => "rojo",
-            Semaforo::Ambar => "ambar",
-            Semaforo::Verde => "verde",
-        }
-    }
 }
 
 #[derive(Clone, Debug, PartialEq)]

@@ -11,16 +11,19 @@
   <meta property="og:title" content="Abasto · demostración de pedidos e inventarios">
   <meta property="og:description" content="Qué está mal capturado, qué falta surtir, qué está por caducar y cuántas recetas se surten completas. Con datos de ejemplo o tu propio Excel.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#EDE6D6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="preload" href="fuentes/inter-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fuentes/inter-semibold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link data-trunk rel="css" href="estilo.css">
+  <link data-trunk rel="copy-dir" href="public/fuentes">
   <link data-trunk rel="copy-file" href="public/icono.svg">
   <link data-trunk rel="rust" data-bin="abasto" data-wasm-opt="z" data-wasm-opt-params="--enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue">
 </head>
 <body>
   <div id="arranque" class="arranque" role="status">
-    <p class="arranque-nombre">Abasto</p>
+    <p class="arranque-nombre"><i aria-hidden="true"></i>Abasto</p>
     <p>Preparando la demostración…</p>
     <div class="barra-espera"><span></span></div>
     <noscript><p>Esta demostración necesita JavaScript activado.</p></noscript>

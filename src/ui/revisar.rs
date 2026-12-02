@@ -8,49 +8,70 @@ use crate::motor::texto::{miles, plural};
 use leptos::prelude::*;
 use std::sync::Arc;
 
-/// Cuántos renglones se muestran de cada grupo antes de «Ver más».
+/// Cuántos renglones se muestran de cada tipo antes de «Ver más».
 const DE_A_POCO: usize = 20;
 
 pub fn ms_texto(ms: f64) -> String {
     if ms < 1.0 {
         "menos de 1 ms".into()
     } else {
-        format!("{} ms", miles(ms.round() as i64))
+        format!("{}\u{a0}ms", miles(ms.round() as i64))
     }
 }
 
 #[component]
-fn Heroe() -> impl IntoView {
+fn Encabezado() -> impl IntoView {
     let ctx = expect_context::<Ctx>();
     move || {
         if let Estado::Cargando(msg) = ctx.estado.get() {
             return view! {
-                <div class="heroe cargando" role="status" aria-live="polite">
-                    <p class="heroe-linea">{msg}</p>
+                <div class="encabezado" role="status" aria-live="polite">
+                    <h1 class="titular">{msg}</h1>
+                    <p class="bajada">"Todo se revisa aquí mismo, en tu aparato."</p>
                     <div class="barra-espera"><span></span></div>
-                    <p class="heroe-sub">"Todo se revisa aquí mismo, en tu aparato."</p>
                 </div>
             }
             .into_any();
         }
         let a = ctx.analisis.get();
         let malos = a.rev.renglones_con_error;
+        let titular = if malos == 0 {
+            view! { <h1 class="titular"><em class="v">"Nada por corregir:"</em>" la captura está lista para remisionar."</h1> }.into_any()
+        } else {
+            view! {
+                <h1 class="titular">
+                    <em class="r">{plural(malos, "renglón", "renglones")}</em>
+                    {if malos == 1 { " por corregir antes de que salga en una remisión." } else { " por corregir antes de que salgan en una remisión." }}
+                </h1>
+            }
+            .into_any()
+        };
+        let pct = if a.rev.renglones == 0 { 0.0 } else { malos as f64 * 100.0 / a.rev.renglones as f64 };
         view! {
-            <div class="heroe" role="status" aria-live="polite">
-                <p class="heroe-linea">
-                    <b class="cifra">{miles(a.rev.renglones as i64)}</b>
-                    " renglones revisados "
-                    <span class="junto">"en "<b class="cifra">{ms_texto(a.ms)}</b></span>
-                </p>
-                <p class="heroe-sub">
-                    {if malos == 0 {
-                        view! { <span class="ok">"Nada por corregir"</span> }.into_any()
-                    } else {
-                        view! { <span class="por-corregir"><b>{miles(malos as i64)}</b>" por corregir"</span> }.into_any()
-                    }}
-                    " · antes de que salgan en una remisión"
-                </p>
+            <div class="encabezado" role="status" aria-live="polite">
+                {titular}
+                <p class="bajada">{format!(
+                    "Revisé {} de Pedidos, Inventario y Recetas contra siete reglas, aquí en tu aparato.",
+                    plural(a.rev.renglones, "renglón", "renglones")
+                )}</p>
             </div>
+            <section class="kpis kpis-3">
+                <div class="kpi">
+                    <small>"Renglones revisados"</small>
+                    <strong>{miles(a.rev.renglones as i64)}</strong>
+                    <p class="d">{format!("Pedidos {} · Lotes {} · Recetas {}", miles(a.pedidos as i64), miles(a.lotes as i64), miles(a.recetas as i64))}</p>
+                </div>
+                <div class="kpi">
+                    <small>"Por corregir"</small>
+                    <strong class:r={malos > 0} class:v={malos == 0}>{miles(malos as i64)}</strong>
+                    <p class="d">{format!("{:.1} % de los renglones · {}", pct, plural(a.rev.hallazgos.len(), "detalle", "detalles"))}</p>
+                </div>
+                <div class="kpi">
+                    <small>"Tiempo de revisión"</small>
+                    <strong class="tiempo">{ms_texto(a.ms)}</strong>
+                    <p class="d">"En este aparato, sin internet"</p>
+                </div>
+            </section>
         }
         .into_any()
     }
@@ -82,66 +103,57 @@ fn Datos() -> impl IntoView {
     let ocupado = move || matches!(ctx.estado.get(), Estado::Cargando(_));
 
     view! {
-        <div class="tarjeta datos">
-            {move || match ctx.estado.get() {
-                Estado::Error(que, como) => view! {
-                    <div class="aviso-error" role="alert">
-                        <p class="que">{que}</p>
-                        <p class="como">{como}</p>
-                        <p class="chica">"Sigues viendo los datos que ya tenías cargados."</p>
-                    </div>
-                }.into_any(),
-                _ => ().into_any(),
-            }}
-            {move || {
-                let a = ctx.analisis.get();
-                fuente(&a)
-            }}
-            <div class="acciones">
-                <label class="boton primario" class:apagado=ocupado>
-                    <input
-                        type="file"
-                        class="oculto"
-                        multiple
-                        accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                        on:change=al_elegir
-                        prop:disabled=ocupado
-                    />
-                    "Revisar mi Excel o CSV"
-                </label>
-                <button class="boton" on:click=move |_| descargar_plantilla()>"Descargar plantilla"</button>
-            </div>
-            <div class="acciones-texto">
-                {move || {
-                    let o = ctx.analisis.get().origen.clone();
-                    let grande = (o != Origen::Grande).then(|| view! {
-                        <button class="enlace" on:click=move |_| ctx.usar_ejemplo(true) disabled=ocupado>
-                            "Probar con un archivo grande (10,000 renglones)"
-                        </button>
-                    });
-                    let volver = (o != Origen::Ejemplo).then(|| view! {
-                        <button class="enlace" on:click=move |_| ctx.usar_ejemplo(false) disabled=ocupado>
-                            "Volver a los datos de ejemplo"
-                        </button>
-                    });
-                    view! { {grande} {volver} }
+        <section class="panel">
+            <header><h2>"Archivo"</h2><span>".xlsx o .csv"</span></header>
+            <div class="panel-cuerpo">
+                {move || match ctx.estado.get() {
+                    Estado::Error(que, como) => view! {
+                        <div class="aviso-error" role="alert">
+                            <p class="que">{que}</p>
+                            <p class="como">{como}</p>
+                            <p class="sub">"Sigues viendo los datos que ya tenías cargados."</p>
+                        </div>
+                    }.into_any(),
+                    _ => ().into_any(),
                 }}
+                {move || {
+                    let a = ctx.analisis.get();
+                    fuente(&a)
+                }}
+                <div class="acciones">
+                    <label class="boton primario" class:apagado=ocupado>
+                        <input
+                            type="file"
+                            class="oculto"
+                            multiple
+                            accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            on:change=al_elegir
+                            prop:disabled=ocupado
+                        />
+                        "Revisar mi Excel o CSV"
+                    </label>
+                    <button class="boton" on:click=move |_| descargar_plantilla()>"Descargar plantilla"</button>
+                    {move || {
+                        let o = ctx.analisis.get().origen.clone();
+                        let grande = (o != Origen::Grande).then(|| view! {
+                            <button class="enlace" on:click=move |_| ctx.usar_ejemplo(true) disabled=ocupado>
+                                "Probar con 10,000 renglones"
+                            </button>
+                        });
+                        let volver = (o != Origen::Ejemplo).then(|| view! {
+                            <button class="enlace" on:click=move |_| ctx.usar_ejemplo(false) disabled=ocupado>
+                                "Volver a los datos de ejemplo"
+                            </button>
+                        });
+                        view! { {grande} {volver} }
+                    }}
+                </div>
             </div>
-        </div>
+        </section>
     }
 }
 
 fn fuente(a: &Arc<Analisis>) -> impl IntoView {
-    let mut partes = Vec::new();
-    if a.hojas.contains(&Hoja::Pedidos) {
-        partes.push(plural(a.pedidos, "renglón de pedidos", "renglones de pedidos"));
-    }
-    if a.hojas.contains(&Hoja::Inventario) {
-        partes.push(plural(a.lotes, "lote", "lotes"));
-    }
-    if a.hojas.contains(&Hoja::Recetas) {
-        partes.push(plural(a.recetas, "renglón de recetas", "renglones de recetas"));
-    }
     let faltan: Vec<_> = [
         (Hoja::Pedidos, "sin ella no hay pedido contra existencia"),
         (Hoja::Inventario, "sin ella no hay existencias ni caducidades"),
@@ -152,53 +164,62 @@ fn fuente(a: &Arc<Analisis>) -> impl IntoView {
     .map(|(h, por)| view! { <li>"No trae la hoja " <b>{h.nombre()}</b> ": " {por} "."</li> })
     .collect();
     let propio = a.origen.propio();
+    let nombre = match &a.origen {
+        Origen::Archivo(n) => n.clone(),
+        Origen::Ejemplo => "Datos de ejemplo".into(),
+        Origen::Grande => "Datos de ejemplo · 10,000 renglones".into(),
+    };
     view! {
         <div class="fuente">
-            <p class="etiqueta">{if propio { "Revisando tu archivo" } else { "Revisando" }}</p>
-            <p class="fuente-nombre">{a.origen.texto()}</p>
-            <p class="chica">{partes.join(" · ")}</p>
+            <p class="fuente-nombre">{nombre}</p>
             {(!faltan.is_empty()).then(|| view! { <ul class="faltan">{faltan}</ul> })}
-            {propio.then(|| view! {
-                <p class="chica nota">
-                    "Como tu archivo no trae catálogo, tomo como dadas de alta las unidades que aparecen 3 veces o más y, como claves del catálogo, las de tu inventario."
-                </p>
-            })}
-            {(!propio).then(|| view! {
-                <p class="chica nota">"Unidades médicas inventadas; claves con el formato del Compendio Nacional (catálogo de ejemplo)."</p>
-            })}
+            <p class="sub">{if propio {
+                "Tu archivo no trae catálogo: tomo como dadas de alta las unidades que aparecen 3 veces o más y, como claves del catálogo, las de tu inventario."
+            } else {
+                "Unidades médicas inventadas; claves con el formato del Compendio Nacional (catálogo de ejemplo)."
+            }}</p>
         </div>
     }
 }
 
 #[component]
-fn Grupo(analisis: Arc<Analisis>, regla: Regla) -> impl IntoView {
+fn Tipo(analisis: Arc<Analisis>, regla: Regla) -> impl IntoView {
     let total = analisis.rev.de(regla).count();
     let limite = RwSignal::new(DE_A_POCO);
     let a = analisis.clone();
-    let lista = move || {
+    let filas = move || {
         a.rev
             .de(regla)
             .take(limite.get())
             .map(|h| {
                 view! {
-                    <li class="hallazgo">
-                        <p class="donde">{format!("{} · renglón {} · {}", h.hoja.nombre(), h.renglon, h.referencia)}</p>
-                        <p class="que">{h.que.clone()}</p>
-                        <p class="como">{h.como.clone()}</p>
-                    </li>
+                    <tr>
+                        <td class="donde">
+                            <span class="mono">{format!("{}\u{a0}·\u{a0}{}", h.hoja.nombre(), h.renglon)}</span>
+                            <span class="ref">{h.referencia.replacen(' ', "\u{a0}", 1)}</span>
+                        </td>
+                        <td class="campo">{h.campo}</td>
+                        <td class="que">{h.que.clone()}</td>
+                        <td class="como">{h.como.clone()}</td>
+                    </tr>
                 }
             })
             .collect_view()
     };
     view! {
-        <details class="tarjeta grupo">
+        <details class="tipo">
             <summary>
-                <span class="grupo-titulo">{regla.titulo()}</span>
-                <span class="cuenta">{miles(total as i64)}</span>
+                <span class="tipo-nombre">
+                    <b>{regla.titulo()}</b>
+                    <span class="sub">{regla.por_que()}</span>
+                </span>
+                <span class="chip r">{miles(total as i64)}</span>
                 <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p class="por-que">{regla.por_que()}</p>
-            <ul class="hallazgos">{lista}</ul>
+            <table class="tabla-errores">
+                <thead><tr><th>"Hoja · renglón"</th><th>"Campo"</th><th>"Qué pasó"</th><th>"Cómo corregirlo"</th></tr></thead>
+                <tbody>{filas}</tbody>
+            </table>
             {move || (limite.get() < total).then(|| {
                 let faltan = total - limite.get();
                 view! {
@@ -215,32 +236,38 @@ fn Grupo(analisis: Arc<Analisis>, regla: Regla) -> impl IntoView {
 #[component]
 pub fn Revisar() -> impl IntoView {
     let ctx = expect_context::<Ctx>();
-    let grupos = move || {
+    let errores = move || {
         let a = ctx.analisis.get();
         let reglas: Vec<Regla> = Regla::TODAS.into_iter().filter(|r| a.rev.de(*r).next().is_some()).collect();
         if reglas.is_empty() {
             return view! {
-                <div class="tarjeta vacio">
-                    <p class="vacio-titulo">"Todo en orden"</p>
-                    <p>"No encontré claves mal escritas, unidades sin alta, duplicados, cantidades raras, fechas imposibles ni lotes caducados contados como existencia."</p>
-                </div>
+                <section class="panel">
+                    <header><h2>"Errores de captura"</h2><span>"0"</span></header>
+                    <p class="vacio">"Todo en orden: no hay claves mal escritas, unidades sin alta, duplicados, cantidades raras, fechas imposibles ni lotes caducados contados como existencia."</p>
+                </section>
             }
             .into_any();
         }
-        let cuantos = a.rev.hallazgos.len();
+        let n = reglas.len();
         view! {
-            <h2 class="seccion">{format!("Qué corregir · {}", plural(cuantos, "detalle", "detalles"))}</h2>
-            <p class="chica seccion-nota">"Toca un grupo para ver cada renglón, qué pasó y cómo dejarlo bien."</p>
-            {reglas.into_iter().map(|r| view! { <Grupo analisis=a.clone() regla=r /> }).collect_view()}
+            <section class="panel">
+                <header>
+                    <h2>"Errores de captura"</h2>
+                    <span>{format!("{} · {}", plural(a.rev.hallazgos.len(), "detalle", "detalles"), plural(n, "tipo", "tipos"))}</span>
+                </header>
+                <div class="tipos-enc" aria-hidden="true"><span>"Tipo de error"</span><span>"Renglones"</span></div>
+                {reglas.into_iter().map(|r| view! { <Tipo analisis=a.clone() regla=r /> }).collect_view()}
+            </section>
         }
         .into_any()
     };
     view! {
-        <section class="pantalla" aria-labelledby="t-revisar">
-            <h1 id="t-revisar" class="oculto-visual">"Revisar captura"</h1>
-            <Heroe />
-            <Datos />
-            {grupos}
+        <section class="pantalla" aria-label="Revisar captura">
+            <Encabezado />
+            <div class="grid-revisar">
+                <Datos />
+                {errores}
+            </div>
         </section>
     }
 }

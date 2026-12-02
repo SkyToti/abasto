@@ -4,7 +4,8 @@ use super::revisar::ms_texto;
 use super::{navegador, Ctx, Origen};
 use crate::motor::abasto::{calcular, rango_texto, ultima_fecha, Alerta, Periodo, Semaforo};
 use crate::motor::escribir;
-use crate::motor::texto::{miles, plural, porcentaje};
+use crate::motor::fecha::Fecha;
+use crate::motor::texto::{miles, plural};
 use leptos::prelude::*;
 
 #[derive(Clone, PartialEq)]
@@ -12,6 +13,19 @@ enum Hecho {
     Nada,
     Listo(String, f64, usize),
     Fallo(String),
+}
+
+fn titular(p: Periodo, rango: Option<(Fecha, Fecha)>) -> String {
+    let r = rango.map(rango_texto).unwrap_or_default();
+    let r = match r.strip_prefix("Del ") {
+        Some(resto) => format!("del {resto}"),
+        None => r,
+    };
+    match p {
+        Periodo::Dia => format!("Reporte del día: {r}."),
+        Periodo::Semana => format!("Reporte de la semana: {r}."),
+        Periodo::Mes => format!("Reporte del mes: {r}."),
+    }
 }
 
 #[component]
@@ -65,59 +79,70 @@ pub fn Reporte() -> impl IntoView {
         }
     };
 
-    let contenido = move || {
+    let tabla = move || {
         let t = tablero.get();
         let a = ctx.analisis.get();
-        let rango = t.rango.map(rango_texto).unwrap_or_default();
-        let en_periodo = |f: Option<crate::motor::fecha::Fecha>| match (f, t.rango) {
+        let en_periodo = |f: Option<Fecha>| match (f, t.rango) {
             (Some(f), Some((x, y))) => f >= x && f <= y,
             _ => true,
         };
         let errores = a.rev.hallazgos.iter().filter(|h| en_periodo(h.fecha)).count();
-        let lotes_cerca = t.alertas(Alerta::Dias30).count() + t.alertas(Alerta::Dias90).count();
-        let receta = if t.total.total() == 0 {
-            "Sin recetas en este periodo".to_string()
-        } else {
-            format!("{} de recetas surtidas completas ({})", porcentaje(t.total.pct()), plural(t.total.total(), "receta", "recetas"))
-        };
-        view! {
-            <p class="rango">{rango}</p>
-            <ul class="contenido-reporte">
-                <li><b>"Resumen"</b><span>{receta}</span></li>
-                <li><b>"Faltantes"</b><span>{format!("{} en rojo y {} en ámbar, de {}", t.cuenta(Semaforo::Rojo), t.cuenta(Semaforo::Ambar), plural(t.claves.len(), "clave", "claves"))}</span></li>
-                <li><b>"Caducidades"</b><span>{format!("{} a 90 días o menos · {} en total con alerta", plural(lotes_cerca, "lote", "lotes"), miles(t.lotes.len() as i64))}</span></li>
-                <li><b>"Recetas por unidad"</b><span>{plural(t.por_unidad.len(), "unidad médica", "unidades médicas")}</span></li>
-                <li><b>"Errores de captura"</b><span>{plural(errores, "renglón por corregir", "renglones por corregir")}</span></li>
-            </ul>
-        }
+        let cerca = t.alertas(Alerta::Dias30).count() + t.alertas(Alerta::Dias90).count();
+        let recetas = if t.total.total() == 0 { "Sin recetas en el periodo".to_string() } else { format!("{:.1} % de recetas surtidas completas", t.total.pct() * 100.0) };
+        let filas = [
+            ("Resumen", recetas, plural(t.total.total(), "receta", "recetas")),
+            ("Faltantes", format!("{} en rojo · {} en ámbar", t.cuenta(Semaforo::Rojo), t.cuenta(Semaforo::Ambar)), plural(t.claves.len(), "clave", "claves")),
+            ("Caducidades", format!("{} a 90 días o menos", plural(cerca, "lote", "lotes")), plural(t.lotes.len(), "lote", "lotes")),
+            ("Recetas por unidad", "Completas, parciales y negadas".to_string(), plural(t.por_unidad.len(), "unidad", "unidades")),
+            ("Errores de captura", "Qué pasó y cómo corregirlo".to_string(), plural(errores, "renglón", "renglones")),
+        ];
+        filas
+            .into_iter()
+            .map(|(hoja, que, cuanto)| {
+                view! {
+                    <tr>
+                        <td><span class="hoja">{hoja}</span><span class="desc">{que}</span></td>
+                        <td class="pend">{cuanto}</td>
+                    </tr>
+                }
+            })
+            .collect_view()
     };
 
     view! {
-        <section class="pantalla pantalla-reporte" aria-labelledby="t-reporte">
-            <div class="tarjeta">
-                <h1 id="t-reporte" class="titulo-tarjeta">"Reporte en Excel"</h1>
-                <p class="chica">"Elige el periodo. El reporte se arma aquí mismo y se descarga a tu aparato."</p>
-                <div class="segmentos" role="radiogroup" aria-label="Periodo">
-                    {opcion(Periodo::Dia)}
-                    {opcion(Periodo::Semana)}
-                    {opcion(Periodo::Mes)}
-                </div>
-                {contenido}
-                <button class="boton primario grande" on:click=generar>"Descargar reporte (.xlsx)"</button>
-                <div role="status" aria-live="polite">
-                    {move || match hecho.get() {
-                        Hecho::Nada => ().into_any(),
-                        Hecho::Listo(n, ms, peso) => view! {
-                            <p class="listo">
-                                <b>"Listo: "</b>{n}<br />
-                                <span class="chica">{format!("Hecho en {} en este aparato · {} KB", ms_texto(ms), miles((peso as i64 + 512) / 1024))}</span>
-                            </p>
-                        }.into_any(),
-                        Hecho::Fallo(m) => view! { <p class="aviso-error">{m}</p> }.into_any(),
-                    }}
-                </div>
+        <section class="pantalla pantalla-reporte" aria-label="Reporte">
+            <div class="encabezado">
+                <h1 class="titular">{move || titular(periodo.get(), tablero.get().rango)}</h1>
+                <p class="bajada">"El Excel se arma aquí mismo y se descarga a tu aparato, con cinco hojas listas para imprimir."</p>
             </div>
-            <p class="chica nota-final">"El periodo termina en el último día con movimientos del archivo. Las existencias y caducidades son las de hoy."</p>
+            <div class="segmentos periodo" role="radiogroup" aria-label="Periodo">
+                {opcion(Periodo::Dia)}
+                {opcion(Periodo::Semana)}
+                {opcion(Periodo::Mes)}
+            </div>
+            <section class="panel">
+                <header><h2>"Lo que trae el Excel"</h2><span>{move || format!("5 hojas · {} renglones revisados", miles(ctx.analisis.get().rev.renglones as i64))}</span></header>
+                <table class="tabla-reporte">
+                    <thead><tr><th>"Hoja"</th><th>"Cuánto"</th></tr></thead>
+                    <tbody>{tabla}</tbody>
+                </table>
+                <div class="panel-cuerpo">
+                    <button class="boton primario ancho" on:click=generar>"Descargar reporte (.xlsx)"</button>
+                    <div role="status" aria-live="polite">
+                        {move || match hecho.get() {
+                            Hecho::Nada => ().into_any(),
+                            Hecho::Listo(n, ms, peso) => view! {
+                                <p class="listo">
+                                    <b>"Listo: "</b><span class="mono">{n}</span>
+                                    <span class="sub">{format!(" · hecho en {} en este aparato · {} KB", ms_texto(ms), miles((peso as i64 + 512) / 1024))}</span>
+                                </p>
+                            }.into_any(),
+                            Hecho::Fallo(m) => view! { <p class="aviso-error">{m}</p> }.into_any(),
+                        }}
+                    </div>
+                </div>
+            </section>
+            <p class="sub nota-final">"El periodo termina en el último día con movimientos del archivo. Las existencias y caducidades son las de hoy."</p>
         </section>
     }
 }

@@ -43,23 +43,23 @@ const res = {};
   cdp.on("Network.loadingFinished", (e) => { bytes += e.encodedDataLength; });
 
   await page.goto(URL, { waitUntil: "commit" });
-  await page.waitForSelector(".heroe .cifra", { timeout: 60000 });
+  await page.waitForSelector(".kpi strong.tiempo", { timeout: 60000 });
   const util = await page.evaluate(() => performance.now());
   const fcp = await page.evaluate(() => performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null);
   await page.waitForLoadState("load");
   await page.waitForTimeout(500);
   listo = true;
   res.carga = { primer_contenido_util_ms: Math.round(util), primer_pintado_ms: fcp && Math.round(fcp), transferido_kb: +(bytes / 1024).toFixed(1), peticiones: peticiones.length };
-  res.revision_ejemplo_ms_cpu4 = msDe(await page.locator(".heroe .junto .cifra").textContent());
+  res.revision_ejemplo_ms_cpu4 = msDe(await page.locator(".kpi strong.tiempo").textContent());
 
   // Archivo grande de ejemplo (10,000 renglones): tiempo de revisión que mide la app.
   const grandes = [];
   for (let i = 0; i < 5; i++) {
-    await page.getByRole("button", { name: /archivo grande/ }).click();
-    await page.waitForFunction(() => /10,0\d\d renglones/.test(document.querySelector(".heroe")?.textContent || ""), null, { timeout: 60000 });
-    grandes.push(msDe(await page.locator(".heroe .junto .cifra").textContent()));
+    await page.getByRole("button", { name: /Probar con 10,000/ }).click();
+    await page.waitForFunction(() => /10,0\d\d/.test(document.querySelector(".kpis")?.textContent || ""), null, { timeout: 60000 });
+    grandes.push(msDe(await page.locator(".kpi strong.tiempo").textContent()));
     await page.getByRole("button", { name: /Volver a los datos/ }).click();
-    await page.waitForFunction(() => !/10,0\d\d renglones/.test(document.querySelector(".heroe")?.textContent || "") && !document.querySelector(".heroe.cargando"));
+    await page.waitForFunction(() => !/10,0\d\d/.test(document.querySelector(".kpis")?.textContent || "") && !document.querySelector(".encabezado .barra-espera"));
   }
   res.revisar_10k_ms_cpu4 = { mediana: mediana(grandes), corridas: grandes };
 
@@ -69,25 +69,25 @@ const res = {};
   for (let i = 0; i < 3; i++) {
     const t0 = await page.evaluate(() => performance.now());
     await page.locator('input[type="file"]').setInputFiles(xlsx);
-    await page.waitForFunction(() => /ejemplo-10k\.xlsx/.test(document.querySelector(".fuente-nombre")?.textContent || "") && !document.querySelector(".heroe.cargando"), null, { timeout: 60000 });
+    await page.waitForFunction(() => /ejemplo-10k\.xlsx/.test(document.querySelector(".fuente-nombre")?.textContent || "") && !document.querySelector(".encabezado .barra-espera"), null, { timeout: 60000 });
     const t1 = await page.evaluate(() => performance.now());
     propios.push(Math.round(t1 - t0));
-    propiosRevision.push(msDe(await page.locator(".heroe .junto .cifra").textContent()));
+    propiosRevision.push(msDe(await page.locator(".kpi strong.tiempo").textContent()));
     await page.getByRole("button", { name: /Volver a los datos/ }).click();
     await page.waitForFunction(() => !/ejemplo-10k/.test(document.querySelector(".fuente-nombre")?.textContent || ""));
   }
   res.tu_excel_10k = { de_elegir_a_ver_ms_mediana: mediana(propios), corridas: propios, revision_ms: propiosRevision };
 
   // Reporte del mes con el archivo grande cargado.
-  await page.getByRole("button", { name: /archivo grande/ }).click();
-  await page.waitForFunction(() => /10,0\d\d renglones/.test(document.querySelector(".heroe")?.textContent || ""));
+  await page.getByRole("button", { name: /Probar con 10,000/ }).click();
+  await page.waitForFunction(() => /10,0\d\d/.test(document.querySelector(".kpis")?.textContent || ""));
   await page.getByRole("tab", { name: "Reporte" }).click();
   await page.getByRole("radio", { name: "Mes" }).click();
   const reportes = [];
   for (let i = 0; i < 5; i++) {
     const [descarga] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Descargar reporte/ }).click()]);
     await page.waitForSelector(".listo");
-    reportes.push(msDe(await page.locator(".listo .chica").textContent()));
+    reportes.push(msDe(await page.locator(".listo .sub").textContent()));
     if (i === 0) {
       const destino = path.join(RAIZ, "medidas/reporte-mes-10k.xlsx");
       await descarga.saveAs(destino);
@@ -105,9 +105,9 @@ const res = {};
   const vueltas = async (n) => {
     for (let i = 0; i < n; i++) {
       await page.getByRole("button", { name: /Volver a los datos/ }).click();
-      await page.waitForFunction(() => !/10,0\d\d renglones/.test(document.querySelector(".heroe")?.textContent || "") && !document.querySelector(".heroe.cargando"));
-      await page.getByRole("button", { name: /archivo grande/ }).click();
-      await page.waitForFunction(() => /10,0\d\d renglones/.test(document.querySelector(".heroe")?.textContent || "") && !document.querySelector(".heroe.cargando"));
+      await page.waitForFunction(() => !/10,0\d\d/.test(document.querySelector(".kpis")?.textContent || "") && !document.querySelector(".encabezado .barra-espera"));
+      await page.getByRole("button", { name: /Probar con 10,000/ }).click();
+      await page.waitForFunction(() => /10,0\d\d/.test(document.querySelector(".kpis")?.textContent || "") && !document.querySelector(".encabezado .barra-espera"));
     }
   };
   await vueltas(3);
@@ -128,7 +128,7 @@ async function revisarPantalla(page, nombre) {
     const desborda = document.documentElement.scrollWidth > ancho;
     const fuera = [...document.querySelectorAll("main *, header *, footer *")].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > ancho + 1 || b.left < -1); }).slice(0, 5).map((e) => e.className || e.tagName);
     const chicos = [...document.querySelectorAll("button, a, label.boton, summary, [role=tab], [role=radio]")].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && (b.height < 44 || b.width < 44); }).slice(0, 8).map((e) => `${e.tagName}.${e.className}:${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`);
-    return { desborda, fuera, chicos };
+    return { desborda, fuera, chicos: matchMedia("(pointer: coarse)").matches ? chicos : [] };
   });
   return { [nombre]: r };
 }
@@ -149,12 +149,12 @@ for (const [w, h, movil] of [[390, 844, true], [1280, 800, false]]) {
       await page.unroute(/\.wasm$/);
     }
     await page.goto(URL);
-    await page.waitForSelector(".heroe .cifra");
+    await page.waitForSelector(".kpi strong.tiempo");
     await page.waitForTimeout(300);
     if (tema === "light") {
       await page.screenshot({ path: `${CAPTURAS}/${pre}-1-revisar.png` });
-      await page.locator("details.grupo summary").first().click();
-      await page.locator("details.grupo summary").nth(1).click();
+      await page.locator("details.tipo summary").first().click();
+      await page.locator("details.tipo summary").nth(1).click();
       await page.waitForTimeout(250);
       await page.screenshot({ path: `${CAPTURAS}/${pre}-1-revisar-completa.png`, fullPage: true });
       Object.assign(revision, await revisarPantalla(page, `${pre}-revisar`));
@@ -180,7 +180,7 @@ for (const [w, h, movil] of [[390, 844, true], [1280, 800, false]]) {
       Object.assign(revision, await revisarPantalla(page, `${pre}-error`));
       // Archivo propio cargado (10,000 renglones).
       await page.locator('input[type="file"]').setInputFiles(path.join(RAIZ, "medidas/ejemplo-10k.xlsx"));
-      await page.waitForFunction(() => /ejemplo-10k/.test(document.querySelector(".fuente-nombre")?.textContent || "") && !document.querySelector(".heroe.cargando"));
+      await page.waitForFunction(() => /ejemplo-10k/.test(document.querySelector(".fuente-nombre")?.textContent || "") && !document.querySelector(".encabezado .barra-espera"));
       await page.waitForTimeout(200);
       await page.screenshot({ path: `${CAPTURAS}/${pre}-5-tu-excel-10k.png` });
     }

@@ -26,13 +26,6 @@ impl Origen {
     pub fn propio(&self) -> bool {
         matches!(self, Origen::Archivo(_))
     }
-    pub fn texto(&self) -> String {
-        match self {
-            Origen::Ejemplo => "Datos de ejemplo".into(),
-            Origen::Grande => "Datos de ejemplo · archivo grande".into(),
-            Origen::Archivo(n) => n.clone(),
-        }
-    }
 }
 
 pub struct Analisis {
@@ -135,14 +128,10 @@ impl Ctx {
     }
 }
 
-const ICONO_REVISAR: &str = "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2";
-const ICONO_ABASTO: &str = "M3 9l9-5 9 5v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 9l9 5 9-5M12 14v6";
-const ICONO_REPORTE: &str = "M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h6";
-
 #[component]
 fn Pestanas() -> impl IntoView {
     let ctx = expect_context::<Ctx>();
-    let boton = move |p: Pestana, texto: &'static str, icono: &'static str| {
+    let boton = move |p: Pestana, texto: &'static str| {
         view! {
             <button
                 class="pestana"
@@ -155,17 +144,25 @@ fn Pestanas() -> impl IntoView {
                     }
                 }
             >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d=icono /></svg>
-                <span>{texto}</span>
+                {texto}
             </button>
         }
     };
     view! {
         <nav class="pestanas" role="tablist" aria-label="Pantallas">
-            {boton(Pestana::Revisar, "Revisar captura", ICONO_REVISAR)}
-            {boton(Pestana::Abasto, "Abasto", ICONO_ABASTO)}
-            {boton(Pestana::Reporte, "Reporte", ICONO_REPORTE)}
+            {boton(Pestana::Revisar, "Revisar captura")}
+            {boton(Pestana::Abasto, "Abasto")}
+            {boton(Pestana::Reporte, "Reporte")}
         </nav>
+    }
+}
+
+/// Qué se está viendo, en la barra: datos de ejemplo o el nombre del archivo de la persona.
+fn etiqueta_origen(o: &Origen) -> String {
+    match o {
+        Origen::Ejemplo => "Demostración · datos de ejemplo".into(),
+        Origen::Grande => "Demostración · 10,000 renglones de ejemplo".into(),
+        Origen::Archivo(n) => format!("Tu archivo: {n}"),
     }
 }
 
@@ -178,18 +175,12 @@ pub fn App() -> impl IntoView {
     navegador::quitar_arranque();
 
     view! {
-        <header class="cabecera">
-            <div class="marca">
-                <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-                    <rect x="3" y="3" width="26" height="26" rx="7" class="logo-fondo" />
-                    <path d="M9 12h14M9 17h9M9 22h5" class="logo-trazo" />
-                </svg>
-                <div>
-                    <p class="nombre">"Abasto"</p>
-                    <p class="lema">"Demostración con datos de ejemplo"</p>
-                </div>
-            </div>
+        <header class="barra">
+            <div class="marca"><i aria-hidden="true"></i>"Abasto"</div>
             <Pestanas />
+            <span class="origen" class:propio=move || ctx.analisis.get().origen.propio()>
+                {move || etiqueta_origen(&ctx.analisis.get().origen)}
+            </span>
         </header>
         <main id="contenido">
             {move || match ctx.pestana.get() {
@@ -197,10 +188,10 @@ pub fn App() -> impl IntoView {
                 Pestana::Abasto => view! { <abasto::Abasto /> }.into_any(),
                 Pestana::Reporte => view! { <reporte::Reporte /> }.into_any(),
             }}
+            <footer class="pie">
+                <span>"Tus archivos no salen de este aparato."</span>
+                <span>"Hecho por Diego Benítez · " <a href="https://skytoti.github.io" target="_blank" rel="noopener">"skytoti.github.io"</a></span>
+            </footer>
         </main>
-        <footer class="pie">
-            <p>"Demostración con datos de ejemplo · tus archivos no salen de este aparato"</p>
-            <p>"Hecho por Diego Benítez · " <a href="https://skytoti.github.io" target="_blank" rel="noopener">"skytoti.github.io"</a></p>
-        </footer>
     }
 }
