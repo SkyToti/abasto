@@ -275,7 +275,7 @@ details > summary::-webkit-details-marker { display: none; }
 .listo b { color: var(--verde); }
 .listo .mono { font-size: 12px; }
 .pantalla-reporte .aviso-error { margin: 12px 0 0; }
-.pantalla-reporte { max-width: 720px; }
+.pantalla-reporte { max-width: 760px; margin: 0 auto; }
 .nota-final { margin: 4px 2px 0; }
 
 /* ---------- Pie ---------- */

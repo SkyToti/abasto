@@ -21,6 +21,8 @@ fn titular(p: Periodo, rango: Option<(Fecha, Fecha)>) -> String {
         Some(resto) => format!("del {resto}"),
         None => r,
     };
+    // Cada fecha en un solo renglón: solo se puede partir alrededor de «al».
+    let r = r.replace(' ', "\u{a0}").replace("\u{a0}al\u{a0}", " al ").replacen("del\u{a0}", "del ", 1);
     match p {
         Periodo::Dia => format!("Reporte del día: {r}."),
         Periodo::Semana => format!("Reporte de la semana: {r}."),

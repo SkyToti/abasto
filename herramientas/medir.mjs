@@ -16,7 +16,7 @@ fs.mkdirSync(CAPTURAS, { recursive: true });
 // Preajuste «Fast 4G» de Chrome DevTools: 9 Mbps de bajada, 1.5 de subida, 60 ms (con sus factores de ajuste).
 const FAST_4G = { offline: false, downloadThroughput: (9e6 / 8) * 0.9, uploadThroughput: (1.5e6 / 8) * 0.9, latency: 60 * 2.75 };
 const mediana = (v) => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
-const msDe = (t) => { const m = /([\d,]+) ms|menos de 1 ms/.exec(t || ""); return m ? (m[1] ? Number(m[1].replace(/,/g, "")) : 0.5) : NaN; };
+const msDe = (t) => { const m = /([\d,]+)\sms|menos de 1\sms/.exec(t || ""); return m ? (m[1] ? Number(m[1].replace(/,/g, "")) : 0.5) : NaN; };
 
 const navegador = await chromium.launch();
 const res = {};

@@ -152,7 +152,7 @@ fn unidades(t: &Tablero) -> AnyView {
             <div class="unidades">
                 <p class="grupo-u">"Por nivel de atención"</p>
                 {t.por_nivel.iter().map(|n| fila_unidad(n, false)).collect_view()}
-                <p class="grupo-u">"Por unidad médica · de la que peor surte a la que mejor"</p>
+                <p class="grupo-u">"Por unidad médica · de peor a mejor"</p>
                 {t.por_unidad.iter().map(|u| fila_unidad(u, true)).collect_view()}
             </div>
             <div class="ley">
