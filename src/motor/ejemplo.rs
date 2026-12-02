@@ -41,7 +41,7 @@ const ROJAS: &[&str] = &["010.000.1050.00", "010.000.1051.00", "010.000.2520.00"
 const AMBAR: &[&str] = &["010.000.5165.00", "010.000.5186.00", "010.000.0429.00", "060.345.0207.00", "060.066.0015.00"];
 
 /// Qué tanto falla el surtimiento en cada unidad (probabilidad base de que un renglón de receta no se surta completo).
-const FALLA_UNIDAD: &[f64] = &[0.03, 0.02, 0.10, 0.05, 0.17, 0.09, 0.08, 0.16];
+const FALLA_UNIDAD: &[f64] = &[0.016, 0.005, 0.069, 0.034, 0.13, 0.081, 0.075, 0.143];
 
 #[derive(Clone, Copy)]
 pub struct Tamano {
@@ -185,7 +185,7 @@ pub fn generar(hoy: Fecha, t: Tamano) -> Libro {
                 }
             };
             let recetadas = az.entre(1, 4);
-            let falla = FALLA_UNIDAD[u] + if ROJAS.contains(&ins.clave.as_str()) { 0.30 } else { 0.0 };
+            let falla = FALLA_UNIDAD[u] + if ROJAS.contains(&ins.clave.as_str()) { 0.18 } else { 0.0 };
             let surtidas = if az.real() < falla {
                 if recetadas > 1 && az.real() < 0.5 {
                     az.entre(1, recetadas - 1)
