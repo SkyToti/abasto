@@ -97,7 +97,14 @@ fn tabla(ws: &mut Worksheet, f: &Formatos, fila: u32, enc: &[(&str, f64)], filas
         ws.autofilter(fila, 0, fila + filas.len().max(1) as u32, enc.len() as u16 - 1)?;
     }
     ws.set_freeze_panes(fila + 1, 0)?;
+    imprimible(ws);
     Ok(())
+}
+
+/// Al imprimir: horizontal y todas las columnas en una hoja de ancho.
+fn imprimible(ws: &mut Worksheet) {
+    ws.set_landscape();
+    ws.set_print_fit_to_pages(1, 0);
 }
 
 fn hoja_nombre(wb: &mut Workbook, nombre: &str) -> Result<(), XlsxError> {
@@ -226,6 +233,7 @@ pub fn reporte(rev: &Revision, tab: &Tablero, periodo: Periodo, origen: &str) ->
             ws.write_string_with_format(4, 0, "Indicador", &f.enc)?;
             ws.write_string_with_format(4, 1, "Valor", &f.enc)?;
             ws.write_string_with_format(4, 2, "Nota", &f.enc)?;
+            imprimible(ws);
             ws.set_active(true);
         }
 

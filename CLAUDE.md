@@ -39,3 +39,40 @@ módulo sin Leptos, probado con `cargo test`.
 Paleta de Diego: noche azul `#0B1220`, hueso `#EDE6D6`, un acento ámbar `#F5B455`; tema claro (hueso)
 por defecto porque se verá de día en un celular, oscuro opcional por `prefers-color-scheme`. Tokens en
 CSS, nunca colores a mano. Una familia de letra (Inter del sistema o similar ligera).
+
+## Mapa (2026-12-01)
+- **Construir:** `trunk build --release` → `dist/` (rustc 1.100 de Fedora; Trunk 0.21 usa su wasm-bindgen 0.2.130 de
+  `~/.cache/trunk`, por eso va fijado `=0.2.130` en Cargo.toml). Gancho `herramientas/csp.sh` pone el hash del script en la CSP.
+- **Probar el motor:** `cargo test` (33 pruebas; cada regla con su caso negativo). Archivos para el navegador:
+  `cargo test archivos_de_prueba -- --ignored` → `medidas/ejemplo-10k.xlsx` y `medidas/columnas-mal.csv`.
+- **Servir y medir:** `npx serve@14 dist -l 3320 -s` y luego `node herramientas/medir.mjs capturas` (Playwright de
+  `~/Proyectos/portafolio/node_modules`; el de landing-yacontesto ya no existe). Escribe `medidas/medidas.json`.
+- `src/motor/` (sin Leptos): `fecha` · `catalogo` (8 unidades, 40 insumos de EJEMPLO) · `datos` (renglones crudos) ·
+  `reglas` (las 7 reglas + catálogo deducido para archivos propios) · `abasto` (semáforo, caducidades, recetas) ·
+  `ejemplo` (semilla fija 20261202, fechas alrededor de hoy) · `leer` (xlsx/csv, sinónimos de encabezados) ·
+  `escribir` (plantilla y reporte) · `pruebas`.
+- `src/ui/`: `mod.rs` (estado, pestañas, carga de archivos) · `revisar.rs` · `abasto.rs` · `reporte.rs` · `navegador.rs`.
+- Reglas de referencia de la investigación: meta de recetas completas ≥ 84 % (verde), crítico ≤ 75.6 % (rojo);
+  recepción: < 9 meses de vida no se recibe, < 12 meses carta de canje (INSABI/UNOPS 2021).
+- Archivo propio sin catálogo: unidades dadas de alta = las de ejemplo + las que aparecen ≥ 3 veces (si no son dedazo
+  de otra); claves = las de ejemplo + las de su inventario. Se dice en pantalla.
+
+## Números medidos (2026-12-01, Chrome sin ventana, 390×844, CPU ×4, red «Fast 4G» 9 Mbps/165 ms)
+| Qué | Tope | Medido | Cómo |
+|---|---|---|---|
+| Descarga total transferida | ≤ 1.5 MB | 483 KB (gzip de `serve`; con brotli serían ~412 KB: wasm 401 KB) | `medir.mjs` `carga.transferido_kb` |
+| Primer contenido útil (número de la revisión pintado) | < 1.5 s | 1,110 ms (primer pintado 396 ms) | `carga.primer_contenido_util_ms` |
+| Revisar 10,000 renglones (reglas + abasto) | < 500 ms | 62 ms mediana de 5 (60–70) | `revisar_10k_ms_cpu4` |
+| Tu Excel de 10,000 renglones: de elegirlo a verlo | — | 400 ms mediana de 3 (leer xlsx + revisar + pintar) | `tu_excel_10k` |
+| Generar el reporte .xlsx del mes con 10,000 renglones | < 1 s | 38 ms mediana de 5 (el primero 99 ms); pesa 32 KB | `reporte_10k_ms_cpu4` |
+| Peticiones de red después de cargar | 0 | 0 (y la CSP lo impide: `connect-src 'self'`) | `red_despues_de_cargar` |
+| Memoria tras 20 idas y vueltas ejemplo ↔ 10,000 renglones | sin crecer | JS 2.61 → 2.67 MB · wasm 9.3 → 9.3 MB | `memoria_20_vueltas` |
+| Desbordes a 390 y 1280, toques < 44 px | 0 | 0 y 0 en las 3 pantallas, error y tema oscuro | `revision_visual` |
+| Contraste de los pares de tokens (claro y oscuro) | AA ≥ 4.5 | mínimo 5.47 (rojo sobre su fondo, claro) | cálculo WCAG de los tokens |
+Antes: no había versión previa (primera entrega). Capturas en `capturas/` (390 y 1280; arranque, revisar, abasto,
+reporte, error de columnas, tu Excel de 10k y tema oscuro).
+
+## Flojo / pendiente
+- No probado en un celular real ni dentro del navegador de WhatsApp (la descarga de un blob puede no funcionar
+  en el navegador interno de WhatsApp en Android: abrir en Chrome/Safari). Sin `og:image` (falta la URL pública).
+- Sin publicar: falta decidir hosting (cualquier estático sirve `dist/`).
