@@ -1,0 +1,48 @@
+Copyright © 2026 Diego Javier Benítez Castellanos. Todos los derechos reservados.
+
+ESPAÑOL
+
+Este repositorio contiene el código de «Abasto», una demostración de Diego Javier Benítez Castellanos.
+El código es público para que pueda leerse y evaluarse; no es software libre.
+
+Todo lo que hay aquí es de su autoría y propiedad: el código fuente, el diseño,
+los datos de ejemplo, la documentación y las decisiones de producto.
+
+Se permite:
+  - Leer el código para evaluar el trabajo de su autor.
+  - Citar fragmentos breves con atribución y un enlace a este repositorio.
+
+No se permite, sin permiso previo y por escrito del autor:
+  - Usar, instalar, copiar, modificar, redistribuir o vender el software o partes
+    sustanciales de él, ni ofrecerlo como servicio.
+  - Reutilizar su diseño, su código o su documentación en otro producto o
+    portafolio, ni presentarlos como propios.
+  - Usar este material para entrenar modelos de inteligencia artificial.
+
+Las bibliotecas de terceros que usa el proyecto (ver Cargo.toml) conservan sus
+propias licencias.
+
+Contacto: skytotifama123@gmail.com
+
+ENGLISH
+
+This repository contains the source code of "Abasto", a demo by Diego Javier Benítez Castellanos.
+The code is public so it can be read and evaluated; it is not open-source software.
+
+Everything here is his own work and property: the source code, design, sample
+data, documentation and product decisions.
+
+You may:
+  - Read the code to evaluate the author's work.
+  - Quote short excerpts with attribution and a link to this repository.
+
+You may not, without the author's prior written permission:
+  - Use, install, copy, modify, redistribute or sell the software or substantial
+    parts of it, or offer it as a service.
+  - Reuse its design, code or documentation in another product or portfolio,
+    or present them as your own.
+  - Use this material to train artificial-intelligence models.
+
+Third-party libraries used by the project (see Cargo.toml) keep their own licenses.
+
+THE MATERIAL IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

@@ -1,0 +1,4 @@
+# Leptos borra los tipos de cada componente (`AnyView`) en vez de monomorfizar árboles enteros de `view!`:
+# el .wasm baja ~20 % (brotli 315 → 251 KB medido) sin cambiar lo que se pinta.
+[target.wasm32-unknown-unknown]
+rustflags = ["--cfg", "erase_components"]

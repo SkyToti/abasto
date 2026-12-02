@@ -1,0 +1,28 @@
+[package]
+name = "abasto"
+version = "0.1.0"
+edition = "2021"
+description = "Abasto: demostración de revisión de captura, abasto y recetas (Leptos CSR + WebAssembly)"
+publish = false
+
+[dependencies]
+leptos = { version = "0.8.23", features = ["csr"] }
+wasm-bindgen = "=0.2.130"
+js-sys = "0.3"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+  "Window", "Document", "Element", "HtmlElement", "HtmlInputElement", "Event", "EventTarget",
+  "Blob", "BlobPropertyBag", "Url", "HtmlAnchorElement", "File", "FileList", "Performance",
+  "Location", "ScrollToOptions", "ScrollBehavior",
+] }
+# Leer el Excel o CSV de la persona (solo .xlsx; sin fechas de chrono: las convertimos a mano).
+calamine = { version = "0.39", default-features = false }
+# Escribir el reporte y la plantilla en el navegador.
+rust_xlsxwriter = { version = "0.105", default-features = false, features = ["wasm"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
