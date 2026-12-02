@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <!-- CSP: sin red después de cargar. El gancho post_build (herramientas/csp.sh) pone el hash del script que inyecta Trunk. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-faJ7aDzMb89x1NdeEH5OMuexWSBQvg6Db3JvUmOOYoE='; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Abasto · demostración de pedidos e inventarios</title>
+  <meta name="description" content="Revisa la captura, mide el abasto y las recetas surtidas completas, y descarga el reporte en Excel. Demostración con datos de ejemplo; tus archivos no salen de tu aparato.">
+  <meta property="og:title" content="Abasto · demostración de pedidos e inventarios">
+  <meta property="og:description" content="Qué está mal capturado, qué falta surtir, qué está por caducar y cuántas recetas se surten completas. Con datos de ejemplo o tu propio Excel.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#EDE6D6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/abasto/estilo-c9b4d2fb8d9c3939.css" integrity="sha384-GmJbFzj97XQefzNoWH7lO2JJrFi66q1bAt2NmFq8ImTho4+UGcF5UkVdz6RoD4Xs"/>
+  
+  
+<script type="module">
+import init, * as bindings from '/abasto/abasto-4a028b59b9e43212.js';
+const wasm = await init({ module_or_path: '/abasto/abasto-4a028b59b9e43212_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+<link rel="modulepreload" href="/abasto/abasto-4a028b59b9e43212.js" crossorigin="anonymous" integrity="sha384-Ox6Nl+86KnGVs6Dqe6xXQGMD9jljIDQo7CL/cIEGITAnzS++Cirs+um+rrcjY4of"><link rel="preload" href="/abasto/abasto-4a028b59b9e43212_bg.wasm" crossorigin="anonymous" integrity="sha384-wGj8TOdU6+G4xnXrQ8REPMq+LYyHE2nRnrDDJfVYDvUvviOgNlaUQ+AU5TIft67R" as="fetch" type="application/wasm"></head>
+<body>
+  <div id="arranque" class="arranque" role="status">
+    <p class="arranque-nombre">Abasto</p>
+    <p>Preparando la demostración…</p>
+    <div class="barra-espera"><span></span></div>
+    <noscript><p>Esta demostración necesita JavaScript activado.</p></noscript>
+  </div>
+</body>
+</html>
