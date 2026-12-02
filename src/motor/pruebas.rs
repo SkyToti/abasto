@@ -180,6 +180,8 @@ fn recetas_cantidades_y_reglas_compartidas() {
     assert_eq!(por, vec![(3, Regla::Cantidad), (4, Regla::Cantidad), (5, Regla::Cantidad), (6, Regla::UnidadNoAlta), (7, Regla::ClaveFormato)]);
     assert_eq!(rev.recetas.len(), 1);
     assert_eq!(rev.recetas[0].nivel, 1, "el nivel sale del catálogo si no viene");
+    let campos: Vec<&str> = rev.hallazgos.iter().map(|h| h.campo).collect();
+    assert_eq!(campos, vec!["Piezas surtidas", "Piezas recetadas", "Piezas surtidas", "Unidad médica", "Clave"]);
 }
 
 #[test]

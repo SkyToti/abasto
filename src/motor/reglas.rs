@@ -66,6 +66,8 @@ pub struct Hallazgo {
     pub como: String,
     /// Fecha del renglón si se pudo leer (para filtrar el reporte por periodo).
     pub fecha: Option<Fecha>,
+    /// La columna donde está el problema («Clave», «Caducidad», «Piezas surtidas»…).
+    pub campo: &'static str,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -215,7 +217,25 @@ struct Revisor<'a> {
 
 impl Revisor<'_> {
     fn anotar(&mut self, regla: Regla, hoja: Hoja, renglon: u32, referencia: &str, fecha: Option<Fecha>, que: String, como: String) {
-        self.hallazgos.push(Hallazgo { regla, hoja, renglon, referencia: referencia.to_string(), que, como, fecha });
+        let campo = match (regla, hoja) {
+            (Regla::ClaveFormato | Regla::ClaveDesconocida, _) => "Clave",
+            (Regla::UnidadNoAlta, _) => "Unidad médica",
+            (Regla::Duplicado, _) => "Folio y clave",
+            (Regla::Cantidad, Hoja::Pedidos) => "Cantidad",
+            (Regla::Cantidad, Hoja::Inventario) => "Existencia",
+            (Regla::Cantidad, Hoja::Recetas) => "Piezas surtidas",
+            (Regla::Fecha, Hoja::Inventario) => "Caducidad",
+            (Regla::Fecha, _) => "Fecha",
+            (Regla::CaducidadVencida, _) => "Caducidad y existencia",
+        };
+        self.hallazgos.push(Hallazgo { regla, hoja, renglon, referencia: referencia.to_string(), que, como, fecha, campo });
+    }
+
+    /// Corrige la columna del último hallazgo cuando no es la de siempre.
+    fn en_campo(&mut self, campo: &'static str) {
+        if let Some(h) = self.hallazgos.last_mut() {
+            h.campo = campo;
+        }
     }
 
     /// Fecha de captura (pedido o receta): existe, no es futura ni de otro siglo.
@@ -283,6 +303,14 @@ impl Revisor<'_> {
     }
 
     fn piezas(&mut self, hoja: Hoja, renglon: u32, refe: &str, fecha: Option<Fecha>, campo: &str, texto: &str) -> Option<i64> {
+        let r = self.piezas_sin_campo(hoja, renglon, refe, fecha, campo, texto);
+        if r.is_none() && campo == "piezas recetadas" {
+            self.en_campo("Piezas recetadas");
+        }
+        r
+    }
+
+    fn piezas_sin_campo(&mut self, hoja: Hoja, renglon: u32, refe: &str, fecha: Option<Fecha>, campo: &str, texto: &str) -> Option<i64> {
         match leer_piezas(texto) {
             Ok(n) => Some(n),
             Err(PiezasMalas::Vacia) => {
@@ -457,6 +485,7 @@ pub fn revisar(libro: &Libro, cat: &Catalogo, hoy: Fecha) -> Revision {
         if let (Some(a), Some(b)) = (rec, sur) {
             if a <= 0 {
                 r.anotar(Regla::Cantidad, Hoja::Recetas, x.renglon, &refe, fecha, format!("La receta dice {} piezas recetadas.", miles(a)), "Captura las piezas que indica la receta (1 o más).".into());
+                r.en_campo("Piezas recetadas");
             } else if b < 0 {
                 r.anotar(Regla::Cantidad, Hoja::Recetas, x.renglon, &refe, fecha, format!("Las piezas surtidas son negativas ({}).", miles(b)), "Si no se surtió nada, captura 0: cuenta como receta negada.".into());
             } else if b > a {
