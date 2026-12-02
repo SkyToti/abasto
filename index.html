@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- CSP: sin red después de cargar. El gancho post_build (herramientas/csp.sh) pone el hash del script que inyecta Trunk. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Q6yN8QU2QY676gqYW2cJHgTCbctPp4Vg6ZsOGnty8Us='; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-UcYcUjwjsnDw3u2KM0KukE3mhvMsoxegRmelUpdTN2k='; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Abasto · demostración de pedidos e inventarios</title>
@@ -21,8 +21,8 @@
   
   
 <script type="module">
-import init, * as bindings from '/abasto/abasto-9b2f099900537a0.js';
-const wasm = await init({ module_or_path: '/abasto/abasto-9b2f099900537a0_bg.wasm' });
+import init, * as bindings from '/abasto/abasto-66a416416fae2273.js';
+const wasm = await init({ module_or_path: '/abasto/abasto-66a416416fae2273_bg.wasm' });
 
 
 window.wasmBindings = bindings;
@@ -31,7 +31,7 @@ window.wasmBindings = bindings;
 dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
 </script>
-<link rel="modulepreload" href="/abasto/abasto-9b2f099900537a0.js" crossorigin="anonymous" integrity="sha384-DU48pTcS7U/g4bqlzzyYQNd/FftDtMU4ehK5bqu0GOSAsuTXIsL9ZBUXCaEuj8pZ"><link rel="preload" href="/abasto/abasto-9b2f099900537a0_bg.wasm" crossorigin="anonymous" integrity="sha384-nN09Dck2jQrqK7FfU8qqO31bypyJPOuqD1y5K9dp4bG3INSzII+ndbJiNP5Imv7U" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/abasto/abasto-66a416416fae2273.js" crossorigin="anonymous" integrity="sha384-qStzVj8r/5k+mlMxKRXQyaTxlxFmLxYaNkLnk8iwziQN6kZQdmLvlpH2mVoNuveI"><link rel="preload" href="/abasto/abasto-66a416416fae2273_bg.wasm" crossorigin="anonymous" integrity="sha384-6kP50vaQloeYn6KYcfhcEZ3SzxEoHDqgUIXklDadQdNeF9PdHBsFAfJDDzqO33fg" as="fetch" type="application/wasm"></head>
 <body>
   <div id="arranque" class="arranque" role="status">
     <p class="arranque-nombre"><i aria-hidden="true"></i>Abasto</p>
