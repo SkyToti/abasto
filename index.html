@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <!-- CSP: sin red después de cargar. El gancho post_build (herramientas/csp.sh) pone el hash del script que inyecta Trunk. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' __HASH_SCRIPT__; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Abasto · demostración de pedidos e inventarios</title>
+  <meta name="description" content="Revisa la captura, mide el abasto y las recetas surtidas completas, y descarga el reporte en Excel. Demostración con datos de ejemplo; tus archivos no salen de tu aparato.">
+  <meta property="og:title" content="Abasto · demostración de pedidos e inventarios">
+  <meta property="og:description" content="Qué está mal capturado, qué falta surtir, qué está por caducar y cuántas recetas se surten completas. Con datos de ejemplo o tu propio Excel.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#EDE6D6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link data-trunk rel="css" href="estilo.css">
+  <link data-trunk rel="copy-file" href="public/icono.svg">
+  <link data-trunk rel="rust" data-bin="abasto" data-wasm-opt="z" data-wasm-opt-params="--enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue">
+</head>
+<body>
+  <div id="arranque" class="arranque" role="status">
+    <p class="arranque-nombre">Abasto</p>
+    <p>Preparando la demostración…</p>
+    <div class="barra-espera"><span></span></div>
+    <noscript><p>Esta demostración necesita JavaScript activado.</p></noscript>
+  </div>
+</body>
+</html>

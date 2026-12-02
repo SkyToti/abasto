@@ -74,11 +74,6 @@ impl Fecha {
         (self.0 + 3).rem_euclid(7)
     }
 
-    pub fn primero_de_mes(self) -> Fecha {
-        let (a, m, _) = self.ymd();
-        Fecha::desde_ymd(a, m, 1).unwrap_or(self)
-    }
-
     /// Número de serie de Excel (1 = 1900-01-01, con su 29 de febrero de 1900 inexistente).
     pub fn desde_serie_excel(s: f64) -> Option<Fecha> {
         if !(1.0..=2_958_465.0).contains(&s) {

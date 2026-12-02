@@ -66,8 +66,4 @@ impl Libro {
     pub fn renglones(&self) -> usize {
         self.pedidos.len() + self.inventario.len() + self.recetas.len()
     }
-
-    pub fn trae(&self, h: Hoja) -> bool {
-        self.hojas.contains(&h)
-    }
 }

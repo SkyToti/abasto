@@ -88,6 +88,7 @@ pub struct Catalogo {
     /// Nombre normalizado → índice (para sugerir la unidad bien escrita).
     unidad_norm: Vec<String>,
     /// Si el catálogo se armó a partir del archivo de la persona (sin hoja de catálogo).
+    #[cfg_attr(not(test), allow(dead_code))]
     pub deducido: bool,
 }
 
