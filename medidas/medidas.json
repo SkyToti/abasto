@@ -1,51 +1,51 @@
 {
   "carga": {
-    "primer_contenido_util_ms": 1185,
-    "primer_pintado_ms": 472,
-    "transferido_kb": 550.4,
+    "primer_contenido_util_ms": 1222,
+    "primer_pintado_ms": 460,
+    "transferido_kb": 587.6,
     "peticiones": 7
   },
-  "revision_ejemplo_ms_cpu4": 67,
+  "revision_ejemplo_ms_cpu4": 63,
   "revisar_10k_ms_cpu4": {
-    "mediana": 62,
+    "mediana": 60,
     "corridas": [
-      70,
-      62,
-      59,
-      59,
-      62
+      71,
+      60,
+      64,
+      56,
+      58
     ]
   },
   "tu_excel_10k": {
-    "de_elegir_a_ver_ms_mediana": 413,
+    "de_elegir_a_ver_ms_mediana": 391,
     "corridas": [
-      509,
-      413,
-      407
+      532,
+      391,
+      384
     ],
     "revision_ms": [
-      68,
-      66,
-      66
+      63,
+      63,
+      64
     ]
   },
-  "reporte_kb": 32,
+  "reporte_kb": 45.9,
   "reporte_es_xlsx": true,
   "reporte_10k_ms_cpu4": {
-    "mediana": 37,
+    "mediana": 50,
     "corridas": [
-      96,
-      41,
-      37,
-      33,
-      33
+      131,
+      54,
+      50,
+      50,
+      46
     ]
   },
   "memoria_20_vueltas": {
-    "js_antes_mb": 2.66,
-    "js_despues_mb": 2.73,
-    "wasm_antes_mb": 9.3,
-    "wasm_despues_mb": 9.3
+    "js_antes_mb": 2.69,
+    "js_despues_mb": 2.75,
+    "wasm_antes_mb": 9.4,
+    "wasm_despues_mb": 9.4
   },
   "red_despues_de_cargar": [],
   "revision_visual": {
