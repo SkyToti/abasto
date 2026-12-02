@@ -2,3 +2,5 @@ target/
 dist/
 node_modules/
 medidas/*.tmp
+medidas/*.xlsx
+medidas/*.csv

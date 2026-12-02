@@ -419,3 +419,58 @@ fn diez_mil_renglones_rapido() {
     eprintln!("10k renglones: {ms} ms (nativo), {} hallazgos", rev.hallazgos.len());
     assert!(ms < 3_000, "{ms} ms");
 }
+
+/// Archivos para probar en el navegador (no corre solo): `cargo test archivos_de_prueba -- --ignored`.
+/// Escribe medidas/ejemplo-10k.xlsx (10,000 renglones como los capturaría alguien) y un CSV con columnas que faltan.
+#[test]
+#[ignore]
+fn archivos_de_prueba() {
+    use rust_xlsxwriter::Workbook;
+    // Un día antes de hoy en cualquier zona horaria, para que nada salga «en el futuro» al probarlo.
+    let libro = generar(Fecha::desde_ymd(2026, 11, 30).unwrap(), Tamano::GRANDE);
+    let mut wb = Workbook::new();
+    let enc = |h| leer::encabezados(h);
+    {
+        let ws = wb.add_worksheet();
+        ws.set_name("Pedidos").unwrap();
+        for (j, e) in enc(Hoja::Pedidos).iter().enumerate() {
+            ws.write_string(0, j as u16, *e).unwrap();
+        }
+        for (k, p) in libro.pedidos.iter().enumerate() {
+            for (j, v) in [&p.folio, &p.fecha, &p.unidad, &p.clave, &p.descripcion, &p.cantidad].iter().enumerate() {
+                ws.write_string(k as u32 + 1, j as u16, v.as_str()).unwrap();
+            }
+        }
+    }
+    {
+        let ws = wb.add_worksheet();
+        ws.set_name("Inventario").unwrap();
+        for (j, e) in enc(Hoja::Inventario).iter().enumerate() {
+            ws.write_string(0, j as u16, *e).unwrap();
+        }
+        for (k, l) in libro.inventario.iter().enumerate() {
+            for (j, v) in [&l.clave, &l.descripcion, &l.lote, &l.caducidad, &l.existencia, &l.minimo].iter().enumerate() {
+                ws.write_string(k as u32 + 1, j as u16, v.as_str()).unwrap();
+            }
+        }
+    }
+    {
+        let ws = wb.add_worksheet();
+        ws.set_name("Recetas").unwrap();
+        for (j, e) in enc(Hoja::Recetas).iter().enumerate() {
+            ws.write_string(0, j as u16, *e).unwrap();
+        }
+        for (k, r) in libro.recetas.iter().enumerate() {
+            for (j, v) in [&r.folio, &r.fecha, &r.unidad, &r.nivel, &r.clave, &r.recetadas, &r.surtidas].iter().enumerate() {
+                ws.write_string(k as u32 + 1, j as u16, v.as_str()).unwrap();
+            }
+        }
+    }
+    std::fs::create_dir_all("medidas").unwrap();
+    let bytes = wb.save_to_buffer().unwrap();
+    // Se lee de vuelta igual que en el navegador.
+    let leido = leer::leer_archivo("ejemplo-10k.xlsx", &bytes).unwrap();
+    assert_eq!(leido.renglones(), libro.renglones());
+    std::fs::write("medidas/ejemplo-10k.xlsx", bytes).unwrap();
+    std::fs::write("medidas/columnas-mal.csv", "Folio,Fecha,Clave,Descripción\nOS-1,28/11/2026,010.000.0104.00,Paracetamol\n").unwrap();
+}

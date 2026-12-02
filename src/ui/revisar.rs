@@ -39,8 +39,8 @@ fn Heroe() -> impl IntoView {
             <div class="heroe" role="status" aria-live="polite">
                 <p class="heroe-linea">
                     <b class="cifra">{miles(a.rev.renglones as i64)}</b>
-                    " renglones revisados en "
-                    <b class="cifra">{ms_texto(a.ms)}</b>
+                    " renglones revisados "
+                    <span class="junto">"en "<b class="cifra">{ms_texto(a.ms)}</b></span>
                 </p>
                 <p class="heroe-sub">
                     {if malos == 0 {

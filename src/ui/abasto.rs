@@ -46,7 +46,7 @@ fn indicador(t: &Tablero) -> impl IntoView {
     let pista = t.peor_clave.clone().map(|(c, d, n)| {
         view! {
             <p class="pista">
-                "Lo que más baja el indicador: " <b>{d}</b> " (" {c} "), incompleta en " {plural(n, "receta", "recetas")} "."
+                "Lo que más baja el indicador: " <b>{d}</b> " (" {c} "), con " {plural(n, "receta", "recetas")} " sin surtir completas."
             </p>
         }
     });
